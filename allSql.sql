@@ -1,0 +1,37 @@
+-- 用户表
+CREATE TABLE `users` (
+                         `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '用户ID，主键',
+                         `username` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户名，唯一，用于登录',
+                         `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '密码哈希（bcrypt）',
+                         `email` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '邮箱，唯一，用于登录和找回密码',
+                         `phone` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '手机号',
+                         `nickname` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '昵称，展示用',
+                         `avatar_url` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '头像URL',
+                         `bio` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '个人简介/签名',
+                         `gender` tinyint unsigned DEFAULT NULL COMMENT '性别：0-保密, 1-男, 2-女',
+                         `birthday` date DEFAULT NULL COMMENT '生日',
+                         `location` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '所在地',
+                         `following_count` int unsigned NOT NULL DEFAULT '0' COMMENT '关注数',
+                         `followers_count` int unsigned NOT NULL DEFAULT '0' COMMENT '粉丝数',
+                         `recipes_count` int unsigned NOT NULL DEFAULT '0' COMMENT '发布的菜谱数',
+                         `likes_received` int unsigned NOT NULL DEFAULT '0' COMMENT '收到的总点赞数',
+                         `collections_count` int unsigned NOT NULL DEFAULT '0' COMMENT '收藏数',
+                         `status` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '状态：0-禁用, 1-正常, 2-未激活',
+                         `role` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '角色：1-普通用户, 2-认证厨师, 9-管理员',
+                         `is_verified` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否认证：0-否, 1-是',
+                         `last_login_at` datetime DEFAULT NULL COMMENT '最后登录时间',
+                         `last_login_ip` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '最后登录IP（支持IPv6）',
+                         `email_verified_at` datetime DEFAULT NULL COMMENT '邮箱验证时间',
+                         `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
+                         `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                         `deleted_at` datetime DEFAULT NULL COMMENT '软删除时间',
+                         PRIMARY KEY (`id`),
+                         UNIQUE KEY `uk_username` (`username`),
+                         UNIQUE KEY `uk_email` (`email`),
+                         UNIQUE KEY `uk_phone` (`phone`),
+                         KEY `idx_status_role` (`status`,`role`),
+                         KEY `idx_nickname` (`nickname`),
+                         KEY `idx_created_at` (`created_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+

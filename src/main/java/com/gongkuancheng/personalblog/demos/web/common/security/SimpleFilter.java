@@ -32,6 +32,7 @@ public class SimpleFilter implements Filter {
 
     // Token 请求头名称
     private static final String TOKEN_HEADER = "Authorization";
+    private static final String ALT_TOKEN_HEADER = "token";
     private static final String TOKEN_PREFIX = "Bearer ";
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
@@ -52,17 +53,24 @@ public class SimpleFilter implements Filter {
 
         log.info("过滤器拦截"+ method + "请求：" + uri);
 
-        // 1. 放行白名单路径
+        // 1. 放行跨域预检请求
+        if ("OPTIONS".equalsIgnoreCase(method)) {
+            log.info("【TokenFilter】OPTIONS 预检请求，直接放行: {}", uri);
+            filterChain.doFilter(servletRequest, servletResponse);
+            return;
+        }
+
+        // 2. 放行白名单路径
         if (isWhiteList(uri)) {
             log.info("【TokenFilter】白名单路径，直接放行: " + uri);
             filterChain.doFilter(servletRequest, servletResponse);
             return;
         }
 
-        // 2. 获取 Token
+        // 3. 获取 Token
         String token = extractToken(httpRequest);
 
-        // 3. 验证 Token
+        // 4. 验证 Token
         if (token == null) {
             log.info("【TokenFilter】❌ Token 不存在");
             writeErrorResponse(httpResponse, 401, "认证令牌不存在");
@@ -75,7 +83,7 @@ public class SimpleFilter implements Filter {
             return;
         }
 
-        // 4. Token 验证通过，继续执行过滤器链
+        // 5. Token 验证通过，继续执行过滤器链
         log.info("【TokenFilter】✅ Token 验证通过，继续执行");
         filterChain.doFilter(servletRequest, servletResponse);
     }
@@ -106,6 +114,17 @@ public class SimpleFilter implements Filter {
 
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith(TOKEN_PREFIX)) {
             return bearerToken.substring(TOKEN_PREFIX.length());
+        }
+
+        // 兼容直接传原始 token（无 Bearer 前缀）
+        if (StringUtils.hasText(bearerToken)) {
+            return bearerToken;
+        }
+
+        // 兼容前端/工具使用 token 头
+        String plainTokenHeader = request.getHeader(ALT_TOKEN_HEADER);
+        if (StringUtils.hasText(plainTokenHeader)) {
+            return plainTokenHeader;
         }
 
         // 尝试从参数获取（备用方案）
